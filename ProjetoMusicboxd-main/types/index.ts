@@ -1,9 +1,6 @@
-export interface MusicCatalogItem {
+export interface UserProfile {
   id: string;
-  title: string;
-  artist: string;
-  duration: number; // em segundos
-  genre: string;
+  displayName: string;
 }
 
 export interface MusicLog {

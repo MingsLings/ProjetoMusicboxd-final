@@ -45,6 +45,7 @@ export default function CadastroScreen() {
         <Text style={styles.label}>Senha</Text>
         <TextInput style={styles.input} placeholder="Sua senha" placeholderTextColor={theme.colors.placeholder} value={password} onChangeText={setPassword} secureTextEntry />
 
+        <Text style={styles.helperText}>Seu nome e diário musical poderão ser vistos por outras pessoas conectadas.</Text>
         {error && <Text style={styles.error}>{error}</Text>}
         <Button title={loading ? 'Cadastrando...' : 'Cadastrar'} onPress={handleSignUp} disabled={loading} />
         {loading && <ActivityIndicator style={styles.loader} color={theme.colors.primaryLight} />}

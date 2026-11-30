@@ -8,10 +8,12 @@ import {
 } from 'firebase/auth';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { auth } from '../services/firebase';
+import { salvarPerfilPublico } from '../services/userProfiles';
 
 interface AuthState {
   user: User | null;
   loading: boolean;
+  profileSyncError: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -22,11 +24,26 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileSyncError, setProfileSyncError] = useState(false);
+
+  async function syncProfile(userId: string, displayName: string) {
+    try {
+      await salvarPerfilPublico(userId, displayName);
+      setProfileSyncError(false);
+    } catch (error) {
+      console.error('Erro ao sincronizar perfil público:', error);
+      setProfileSyncError(true);
+    }
+  }
 
   useEffect(() => {
     const stopListening = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
+      setProfileSyncError(false);
+      if (currentUser?.displayName) {
+        void syncProfile(currentUser.uid, currentUser.displayName);
+      }
     });
 
     return stopListening;
@@ -42,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (displayName) {
       await updateProfile(account.user, { displayName });
+      await syncProfile(account.user.uid, displayName);
     }
   }
 
@@ -49,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut(auth);
   }
 
-  return <AuthContext.Provider value={{ user, loading, signIn, signUp, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, profileSyncError, signIn, signUp, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

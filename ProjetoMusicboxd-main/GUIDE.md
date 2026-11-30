@@ -8,7 +8,7 @@ Crie uma conta com nome, e-mail e senha ou entre com uma conta existente. A aute
 
 Na aba **Diário**, toque no botão `+` ou em **Registrar primeira audição**. Informe o título e o artista, selecione uma nota de 1 a 5 estrelas e escolha a data em que ouviu a faixa. O comentário é opcional. Toque em **Salvar no diário**.
 
-Também é possível abrir a aba **Descobrir**, buscar uma sugestão e tocar no botão `+` ao lado dela. O formulário virá com título e artista preenchidos; você ainda pode editar os campos antes de salvar.
+Na aba **Descobrir**, busque uma pessoa pelo nome e toque nela para abrir seu diário. Os registros nesse modal são apenas para leitura.
 
 ## Consultar o diário
 
@@ -22,4 +22,4 @@ Na aba **Perfil**, toque em **Tema** para alternar entre claro e escuro. A prefe
 
 ## Dados no Firestore
 
-Os registros ficam na coleção `musicLogs`. Cada documento guarda proprietário, título, artista, nota, data ouvida, comentário e data de criação. A configuração Firebase do app fica em `services/firebase.ts`.
+Os registros ficam na coleção `musicLogs`, e os nomes públicos em `userProfiles`. Pessoas conectadas podem visualizar os diários, incluindo comentários e capas. A configuração Firebase do app fica em `services/firebase.ts`; consulte o README para aplicar as regras necessárias.

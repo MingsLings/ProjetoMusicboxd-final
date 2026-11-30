@@ -10,8 +10,8 @@ Aplicativo mobile de diário musical inspirado em apps de registro e avaliação
 - Capa escolhida da galeria e enviada ao ImgBB.
 - Resumo de faixas registradas e nota média.
 - Edição e remoção de registros com confirmação.
-- Área Descobrir com busca e registro rápido de faixas sugeridas.
-- Modal reutilizado entre Diário e Descobrir, com DateTimePicker.
+- Área Descobrir com busca de pessoas e visualização dos diários em um modal.
+- Formulário de registro e edição com DateTimePicker.
 - Navegação por abas: Diário, Descobrir e Perfil.
 - Alternância de tema claro/escuro com preferência salva localmente.
 
@@ -47,12 +47,23 @@ Cada documento da coleção `musicLogs` contém:
 - `imageUrl`: URL pública da capa enviada ao ImgBB.
 - `createdAt`: data de gravação.
 
-Exemplo de regras para permitir que cada conta acesse apenas os próprios registros:
+O aplicativo grava em `userProfiles/{uid}` somente o nome público da conta. Perfis de contas existentes são criados quando essas contas entram novamente ou iniciam o aplicativo com uma sessão ativa; não é possível listar contas existentes diretamente pelo Firebase Authentication.
+
+**Privacidade:** com as regras abaixo, qualquer pessoa autenticada pode ler os nomes e todos os registros dos diários, incluindo comentários e capas. Apenas o proprietário pode alterá-los. Aplique essas regras no console do Firestore antes de usar a descoberta; as regras antigas que restringem a leitura ao proprietário não permitem visualizar outros diários.
 
 ```text
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /userProfiles/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['displayName'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
     match /musicLogs/{logId} {
       allow create: if request.auth != null
         && request.resource.data.userId == request.auth.uid
@@ -63,7 +74,8 @@ service cloud.firestore {
         && request.resource.data.rating <= 5
         && request.resource.data.listenedAt is timestamp
         && request.resource.data.imageUrl is string;
-      allow read, delete: if request.auth != null
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null
         && resource.data.userId == request.auth.uid;
       allow update: if request.auth != null
         && resource.data.userId == request.auth.uid
@@ -85,6 +97,8 @@ service cloud.firestore {
 - `app/(auth)/`: login e cadastro.
 - `app/(home)/`: diário, descoberta e perfil.
 - `components/MusicLogModal.tsx`: formulário de avaliação e data.
+- `components/UserDiaryModal.tsx`: diário de outra pessoa, somente para leitura.
 - `services/musicDiary.ts`: gravação, observação, edição e remoção de registros.
+- `services/userProfiles.ts`: publicação e consulta dos nomes dos usuários.
 - `services/imageUpload.ts`: envio de capas ao ImgBB.
 - `contexts/ThemeContext.tsx`: tema e persistência da preferência.

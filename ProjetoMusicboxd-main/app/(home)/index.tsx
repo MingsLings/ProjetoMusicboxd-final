@@ -142,7 +142,7 @@ export default function MusicDiaryScreen() {
         <View style={styles.headingBlock}>
           <Text style={styles.kicker}>SEU ARQUIVO SONORO</Text>
           <Text style={styles.title}>Diário</Text>
-          <Text style={styles.subtitle}>Cada faixa ouvida, guardada aqui.</Text>
+          <Text style={styles.subtitle}>Seu diário pode ser visto por outras pessoas conectadas.</Text>
         </View>
         <Pressable
           accessibilityRole="button"
